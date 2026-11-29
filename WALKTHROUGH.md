@@ -25,7 +25,7 @@ You do not need to understand every symbol. Aim to understand *what each block i
 ```
  00  download raw data from cBioPortal, IBCGA, HGNC, MSigDB
   |
- 01  who is TNBC?  (TCGA 160, METABRIC 250)
+ 01  who is TNBC?  (TCGA 160, 159 with RNA; METABRIC 250)
  01b which signature genes can we measure?  (109 in both cohorts)
   |
  02  score every TNBC tumour with the signature  (singscore)
@@ -49,6 +49,12 @@ You do not need to understand every symbol. Aim to understand *what each block i
   |     10b same in METABRIC
   |     11  does DNA at the ERBB2 locus explain it?
   |     12  ER-low sensitivity for steps 4 and 5
+  |
+  |---- NORMAL TISSUE and FIGURES
+  |     13  normal breast vs TNBC vs HER2-positive, and matched patient pairs
+  |     14  could normal tissue mixed into the samples explain the score?
+  |     15  clustered heatmap of the 100 signature genes
+  |     16  the figures used in the slides, drawn from the data
 ```
 
 The story the steps tell, in one paragraph: the signature replicates in Western TNBC, and it tracks ERBB2 mRNA even inside basal tumours, beyond what random gene sets do. But at the protein level it follows AR and INPP4B (luminal androgen markers), not HER2 protein or active HER2. Next to real HER2-positive tumours, "HER2-like" TNBC look like basal TNBC on every HER2 measure and like HER2-positive tumours only on AR and FOXA1. So the state is a luminal/androgen programme, not HER2.
@@ -998,7 +1004,7 @@ The step 4 IHC test and the step 5 pathway agreement are rerun twice, with and w
 
 ## Running everything
 
-From the project folder, in the VS Code terminal (with your conda environment active):
+From the project folder, in the VS Code terminal (with your Python environment active, as set up in the README):
 
 ```bash
 bash scripts/00_download_data.sh     # once, about 1 GB
@@ -1009,7 +1015,7 @@ Or run one step at a time, for example `python scripts/03_basal_only_test.py`, a
 
 ---
 
-# Part 7. Added on 23 November: normal tissue (steps 13 and 14)
+# Part 7. Normal tissue and the presentation figures (steps 13 to 16)
 
 ## Step 13. `scripts/13_normal_comparison.py`: normal breast vs TNBC vs HER2-positive
 
@@ -1082,3 +1088,57 @@ Then the key links are recomputed with the proxy as a covariate.
 
 **If an examiner asks**
 * *Why not a real purity estimate?* None is in the cBioPortal tables used here. ABSOLUTE or ESTIMATE scores would be the better test and are listed as future work.
+
+---
+
+## Step 15. `scripts/15_cluster_heatmap.py`: what does an unsupervised grouping find?
+
+**Why:** every earlier step tests a question I chose. This step lets the data group the tumours on their own, without being told about subtypes, and then asks what each group contains.
+
+**In and out:** reads the TCGA expression matrix, `results/scores_tnbc_annot.csv` and the TNBCtype calls in `data/tnbctype/`; writes `results/cluster_heatmap_tcga.png` and `results/cluster_heatmap_summary.csv`.
+
+```python
+z = m.sub(m.mean(axis=1), axis=0).div(m.std(axis=1), axis=0).clip(-2.5, 2.5)
+order = leaves_list(linkage(z.values, "average", metric="correlation"))
+```
+
+Each gene is turned into a z-score across tumours (so every gene is on the same scale) and capped at 2.5, so one extreme tumour cannot dominate. The genes are then ordered so that similar genes sit next to each other, separately for the up and the down genes.
+
+```python
+col_link = linkage(Z.T.values, "ward")
+a["cluster"] = fcluster(col_link, 2, "maxclust")
+```
+
+The tumours are clustered with Ward's method on the same 100 genes, and the tree is cut into two groups. The figure marks the two groups with a coloured band, a dividing line and an outline around the smaller cluster.
+
+**What came out:** a small cluster of 21 tumours holds 10 of the 13 LAR tumours, 6 ER-low tumours and only 1 basal tumour, with the highest scores (median 0.08) and very high AR RNA (median 9.2 against 3.6). The other 138 tumours, 115 of them basal, score low (median −0.11). ERBB2 differs only a little between the clusters (12.7 against 11.8). The score difference between clusters has p = 3.8e-13.
+
+**If an examiner asks**
+* *Why only two clusters?* Two is the first and largest split in the tree, and it is enough to show what drives the genes. Cutting further mainly splits the basal group.
+* *Did you drop clustering from the plan?* It is no longer the main analysis, because it rediscovers the LAR subtype; it is kept here as a visual first look.
+
+---
+
+## Step 16. `scripts/16_slide_figures.py`: the figures used in the slides
+
+**Why:** every chart in the presentation should be drawn straight from the data, with the same random-gene-set nulls and seeds as the tests, so the numbers on the figures match the tables.
+
+**In and out:** reads the expression, protein and copy-number files and the results tables from earlier steps; writes `results/fig_rep_nulls.png`, `fig_lar_subtypes.png`, `fig_protein.png`, `fig_protein_expected.png`, `fig_her2_scale.png`, `fig_circular.png` and `fig_dna.png`.
+
+```python
+nulls = {c: pd.DataFrame(random_set_scores(e, sig_ids, n_up, n_dn).T, index=e.columns) for c, e in expr.items()}
+```
+
+The 1,000 random gene sets are scored once per cohort, with the same function and seed as step 8, and reused for every panel that shows a grey random range.
+
+The script has seven numbered sections, one per figure: replication against random gene sets, the score by TNBCtype subtype, the protein scatters, the HER2 protein scale and HER2-low tumours, the pathway overlap check, the DNA layer, and the expected-versus-observed protein figure. Colour carries the same meaning in all of them: pink for HER2 and ERBB2, teal for AR and LAR, grey for random gene sets.
+
+```python
+latent = stats.rankdata(x) / len(x) + gen.normal(0, .42, len(x))
+yexp = np.sort(d["ERBB2|HER2"].to_numpy())[stats.rankdata(latent, method="ordinal").astype(int) - 1]
+```
+
+This is the only panel that is not plain data. To show what a real HER2 link *would* look like, it takes the real HER2 protein values and re-pairs them with the scores so that they rise together (a correlation of about 0.5). The panel is labelled "illustration, not data" on the figure itself.
+
+**If an examiner asks**
+* *Is the "expected" panel made up?* It is an illustration of the hypothesis, built from the real HER2 values and clearly labelled. Every other panel is real data.

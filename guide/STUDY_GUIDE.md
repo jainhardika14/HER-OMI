@@ -185,6 +185,7 @@ This is `partial_spearman` in `heromi_lib.py`. It is also how step 8 asks whethe
 | 13 | `13_normal_comparison` | is ERBB2 higher than in normal breast? | TNBC no (6 of 13 pairs up), HER2+ yes (18 of 24) |
 | 14 | `14_normal_admixture` | could normal tissue mixed into samples explain the score? | links unchanged |
 | 15 | `15_cluster_heatmap` | what does an unsupervised grouping find? | a 21-tumour cluster that is mostly LAR |
+| 16 | `16_slide_figures` | draw every presentation figure from the data | the plots used in the slides |
 
 <div class="pb"></div>
 

@@ -312,7 +312,7 @@ def fig_pipeline():
         b += arrow(420, 63 + i * 78, 448, 63 + i * 78)
     # column 4: outputs
     b += text(800, 18, "OUTPUTS", 12, 700, fill=GREY)
-    outs = [("results/*.csv", "every number in\nthe slides"), ("results/*.png", "heatmaps, pairs,\ngroup plots"), ("deck + notes", "the 23 slides\nyou present")]
+    outs = [("results/*.csv", "every number in\nthe slides"), ("results/*.png", "heatmaps, pairs,\ngroup plots"), ("deck + notes", "the slides\nyou present")]
     for i, (t, s) in enumerate(outs):
         b += node(730, 30 + i * 100, 140, 66, t, s)
     for i in range(4):

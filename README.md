@@ -6,7 +6,7 @@ DH607 Introduction to Computational Multi-omics, IIT Bombay, Autumn 2026. Hardik
 
 ## Question
 
-The Indian Breast Cancer Genome Atlas (IBCGA) reported a 144-gene signature that marks a "HER2-like" transcriptional state in HER2-negative, triple-negative breast cancer (TNBC), and proposed these tumours as candidates for HER2-directed antibody-drug conjugates. The signature had not been tested outside the Indian cohort, and HER2 protein was never measured. This project tests it in TCGA, METABRIC and CPTAC, layer by layer.
+The Indian Breast Cancer Genome Atlas (IBCGA) reported a 144-gene signature that marks a "HER2-like" transcriptional state in HER2-negative, triple-negative breast cancer (TNBC), and proposed these tumours as candidates for HER2-directed antibody-drug conjugates. The signature had not been tested outside the Indian cohort, and HER2 protein was never measured. This project tests it in TCGA, METABRIC and CPTAC, layer by layer, and compares it with HER2-positive cancer and normal breast tissue.
 
 ## Data
 
@@ -35,11 +35,10 @@ bash run_all.sh
 
 | Folder | Contents |
 |---|---|
-| `scripts/` | One script per analysis step, numbered in run order; shared functions in `heromi_lib.py` |
+| `scripts/` | One script per analysis step, numbered in run order (00 to 16); shared functions in `heromi_lib.py` |
 | `data/` | Small inputs kept in the repo (signature, coverage table, pathway tables, TNBCtype calls); large downloads are ignored by git |
-| `results/` | Tables and figures produced by the scripts |
-| `NOTES.md` | My explanations of each step |
-| `WALKTHROUGH.md` | A plain-language walkthrough of every script, with the key code |
+| `results/` | Tables and figures produced by the scripts, including every figure used in the presentation |
+| `WALKTHROUGH.md` | A plain-language walkthrough of every script (steps 0 to 16), with the key code |
 | `guide/` | The study guide (PDF and Markdown) that explains the whole project from scratch |
 
 ## Use of AI tools
